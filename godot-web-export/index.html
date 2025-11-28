@@ -1,118 +1,300 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>wavebound-astralfarers-v1</title>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wavebound Astralfarers v1 - HTML5 Preview</title>
     <style>
-        * {
+        body {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-        }
-        body {
+            background: #020114;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #cccccc;
+            overflow: hidden;
         }
+        
         #gameContainer {
-            text-align: center;
-            padding: 20px;
+            position: relative;
+            width: 1024px;
+            height: 768px;
+            border: 2px solid #4a3c7a;
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.3);
         }
+        
         #gameCanvas {
-            border: 2px solid #ff8800;
-            border-radius: 8px;
-            background: #1a1a1a;
-            box-shadow: 0 4px 20px rgba(255, 136, 0, 0.3);
+            background: linear-gradient(135deg, #020114 0%, #1a0a2e 50%, #16213e 100%);
             display: block;
-            margin: 20px auto;
+            cursor: crosshair;
         }
-        h1 {
-            color: #ff8800;
-            margin-bottom: 10px;
-            font-size: 28px;
+        
+        #ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
         }
-        .info {
-            color: #999999;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-        .controls {
-            margin-top: 15px;
-            color: #cccccc;
-            font-size: 13px;
-        }
-        .score {
-            color: #4ade80;
-            font-size: 18px;
+        
+        .ui-label {
+            position: absolute;
+            color: white;
+            font-size: 20px;
             font-weight: bold;
-            margin-top: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            pointer-events: none;
+        }
+        
+        #scoreLabel { top: 20px; left: 20px; }
+        #healthLabel { top: 50px; left: 20px; }
+        #seedsLabel { top: 80px; left: 20px; }
+        
+        #startScreen, #victoryScreen, #defeatScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 2, 21, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: auto;
+        }
+        
+        .screen-title {
+            font-size: 48px;
+            color: #b39ddb;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(179, 157, 219, 0.5);
+        }
+        
+        .screen-text {
+            font-size: 18px;
+            color: #d1c4e9;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #4a3c7a 0%, #6a5acd 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(106, 90, 205, 0.3);
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(106, 90, 205, 0.5);
+            background: linear-gradient(135deg, #5a4c8a 0%, #7a6add 100%);
+        }
+        
+        .hidden { display: none !important; }
+        
+        #weatherEffect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .solar-flare {
+            background: radial-gradient(circle at center, rgba(255, 230, 51, 0.3) 0%, transparent 70%);
+        }
+        
+        .void-turbulence {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
         }
     </style>
 </head>
 <body>
     <div id="gameContainer">
-        <h1>🎮 wavebound-astralfarers-v1</h1>
-        <div class="info">Applaa Game Preview - Test Build</div>
-        <canvas id="gameCanvas" width="800" height="600"></canvas>
-        <div class="score">Score: <span id="score">0</span></div>
-        <div class="controls">
-            Use ARROW KEYS or WASD to move | SPACE to jump
+        <canvas id="gameCanvas" width="1024" height="768"></canvas>
+        
+        <div id="ui">
+            <div id="scoreLabel" class="ui-label">Score: 0</div>
+            <div id="healthLabel" class="ui-label">Health: 100</div>
+            <div id="seedsLabel" class="ui-label">Seeds: 0/10</div>
         </div>
-        <div id="status" style="margin-top: 10px; color: #4ade80; font-size: 12px;">Game loaded successfully!</div>
+        
+        <div id="weatherEffect"></div>
+        
+        <div id="startScreen">
+            <h1 class="screen-title">Wavebound Astralfarers v1</h1>
+            <div class="screen-text">
+                Sail your star-boat across cosmic waves!<br>
+                Collect 10 astral seeds to win!<br>
+                Avoid starlight creatures!<br><br>
+                <strong>Controls:</strong><br>
+                W/A/S/D - Move<br>
+                Space - Boost<br>
+                ESC - Pause
+            </div>
+            <button class="button" onclick="startGame()">Start Game</button>
+            <button class="button" onclick="closeGame()">Close</button>
+        </div>
+        
+        <div id="victoryScreen" class="hidden">
+            <h1 class="screen-title">Victory!</h1>
+            <div class="screen-text">
+                You collected all astral seeds!<br>
+                Your star-boat is complete!
+            </div>
+            <div class="screen-text" id="finalScore">Final Score: 0</div>
+            <button class="button" onclick="restartGame()">Restart Level</button>
+            <button class="button" onclick="mainMenu()">Main Menu</button>
+            <button class="button" onclick="closeGame()">Close</button>
+        </div>
+        
+        <div id="defeatScreen" class="hidden">
+            <h1 class="screen-title">Defeat</h1>
+            <div class="screen-text">
+                Your star-boat was damaged<br>
+                by starlight creatures!
+            </div>
+            <div class="screen-text" id="defeatScore">Final Score: 0</div>
+            <button class="button" onclick="restartGame()">Restart Level</button>
+            <button class="button" onclick="mainMenu()">Main Menu</button>
+            <button class="button" onclick="closeGame()">Close</button>
+        </div>
     </div>
+
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        const scoreElement = document.getElementById('score');
         
         // Game state
+        let gameState = 'menu';
         let score = 0;
-        const canvasWidth = 800;
-        const canvasHeight = 600;
+        let health = 100;
+        let seedsCollected = 0;
+        const MAX_SEEDS = 10;
         
-        
-        // Platformer Game
-        let player = {
-            x: 100,
-            y: 300,
-            width: 40,
-            height: 40,
-            velocityX: 0,
-            velocityY: 0,
-            speed: 5,
-            jumpPower: -12,
-            onGround: false,
-            color: '#4a9eff'
+        // Player
+        const player = {
+            x: 512,
+            y: 384,
+            vx: 0,
+            vy: 0,
+            speed: 150,
+            boostSpeed: 300,
+            isBoosting: false,
+            boostTime: 0,
+            radius: 25
         };
         
-        let platforms = [
-            { x: 0, y: 550, width: 200, height: 50, color: '#3c3c3c' },
-            { x: 250, y: 500, width: 150, height: 50, color: '#3c3c3c' },
-            { x: 450, y: 450, width: 150, height: 50, color: '#3c3c3c' },
-            { x: 650, y: 400, width: 150, height: 50, color: '#3c3c3c' },
-            { x: 0, y: 550, width: 800, height: 50, color: '#2d2d30' }
-        ];
+        // Game objects
+        let seeds = [];
+        let creatures = [];
+        let islands = [];
+        let particles = [];
+        let stars = [];
         
-        let collectibleColor = '#ff8800';
-        let collectibles = [
-            { x: 300, y: 450, radius: 15, collected: false, color: collectibleColor },
-            { x: 500, y: 400, radius: 15, collected: false, color: collectibleColor },
-            { x: 700, y: 350, radius: 15, collected: false, color: collectibleColor }
-        ];
+        // Input
+        const keys = {};
         
-        let keys = {};
-        const gravity = 0.6;
-        const friction = 0.8;
+        // Initialize stars background
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 100; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    brightness: Math.random() * 0.5 + 0.5
+                });
+            }
+        }
         
+        // Initialize game objects
+        function initGame() {
+            // Reset player
+            player.x = 512;
+            player.y = 384;
+            player.vx = 0;
+            player.vy = 0;
+            player.isBoosting = false;
+            player.boostTime = 0;
+            
+            // Reset game state
+            score = 0;
+            health = 100;
+            seedsCollected = 0;
+            
+            // Create seeds
+            seeds = [];
+            for (let i = 0; i < 15; i++) {
+                seeds.push({
+                    x: Math.random() * (canvas.width - 100) + 50,
+                    y: Math.random() * (canvas.height - 100) + 50,
+                    radius: 15,
+                    collected: false,
+                    floatOffset: Math.random() * Math.PI * 2,
+                    rotation: 0
+                });
+            }
+            
+            // Create creatures
+            creatures = [];
+            for (let i = 0; i < 5; i++) {
+                creatures.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 80,
+                    vy: (Math.random() - 0.5) * 80,
+                    radius: 20,
+                    isChasing: false
+                });
+            }
+            
+            // Create islands
+            islands = [];
+            for (let i = 0; i < 8; i++) {
+                islands.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    width: Math.random() * 60 + 40,
+                    height: Math.random() * 40 + 30,
+                    floatOffset: Math.random() * Math.PI * 2
+                });
+            }
+            
+            particles = [];
+            updateUI();
+        }
+        
+        // Input handling
         document.addEventListener('keydown', (e) => {
             keys[e.key.toLowerCase()] = true;
-            if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && player.onGround) {
-                player.velocityY = player.jumpPower;
-                player.onGround = false;
+            
+            if (e.key === ' ' && gameState === 'playing' && !player.isBoosting) {
+                player.isBoosting = true;
+                player.boostTime = 2.0;
+                createBoostParticles();
             }
         });
         
@@ -120,115 +302,403 @@
             keys[e.key.toLowerCase()] = false;
         });
         
-        function checkCollision(rect1, rect2) {
-            return rect1.x < rect2.x + rect2.width &&
-                   rect1.x + rect1.width > rect2.x &&
-                   rect1.y < rect2.y + rect2.height &&
-                   rect1.y + rect1.height > rect2.y;
-        }
-        
-        function checkPointCollision(point, circle) {
-            const dx = point.x - circle.x;
-            const dy = point.y - circle.y;
-            return dx * dx + dy * dy < circle.radius * circle.radius;
-        }
-        
-        function update() {
-            if (keys['arrowleft'] || keys['a']) {
-                player.velocityX = -player.speed;
-            } else if (keys['arrowright'] || keys['d']) {
-                player.velocityX = player.speed;
-            } else {
-                player.velocityX *= friction;
+        // Update game logic
+        function update(deltaTime) {
+            if (gameState !== 'playing') return;
+            
+            // Player movement
+            let dx = 0, dy = 0;
+            if (keys['w']) dy -= 1;
+            if (keys['s']) dy += 1;
+            if (keys['a']) dx -= 1;
+            if (keys['d']) dx += 1;
+            
+            // Normalize diagonal movement
+            if (dx !== 0 || dy !== 0) {
+                const length = Math.sqrt(dx * dx + dy * dy);
+                dx /= length;
+                dy /= length;
             }
             
-            player.velocityY += gravity;
-            player.x += player.velocityX;
-            player.y += player.velocityY;
+            // Apply movement
+            const currentSpeed = player.isBoosting ? player.boostSpeed : player.speed;
+            player.vx = dx * currentSpeed;
+            player.vy = dy * currentSpeed;
             
-            player.onGround = false;
-            for (let platform of platforms) {
-                if (checkCollision(player, platform)) {
-                    if (player.velocityY > 0 && player.y < platform.y) {
-                        player.y = platform.y - player.height;
-                        player.velocityY = 0;
-                        player.onGround = true;
-                    } else if (player.velocityX > 0) {
-                        player.x = platform.x - player.width;
-                    } else if (player.velocityX < 0) {
-                        player.x = platform.x + platform.width;
-                    }
+            // Update boost
+            if (player.isBoosting) {
+                player.boostTime -= deltaTime;
+                if (player.boostTime <= 0) {
+                    player.isBoosting = false;
                 }
             }
             
-            if (player.x < 0) player.x = 0;
-            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
-            if (player.y > canvas.height) {
-                player.y = 300;
-                player.x = 100;
-                player.velocityY = 0;
-            }
+            // Update position
+            player.x += player.vx * deltaTime;
+            player.y += player.vy * deltaTime;
             
-            collectibles.forEach((collectible) => {
-                if (!collectible.collected) {
-                    const playerCenter = {
-                        x: player.x + player.width / 2,
-                        y: player.y + player.height / 2
-                    };
-                    if (checkPointCollision(playerCenter, collectible)) {
-                        collectible.collected = true;
-                        score += 100;
-                        scoreElement.textContent = score;
+            // Keep player in bounds
+            player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
+            player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+            
+            // Update seeds
+            seeds.forEach(seed => {
+                if (!seed.collected) {
+                    seed.floatOffset += deltaTime * 2;
+                    seed.rotation += deltaTime * 0.5;
+                    
+                    // Check collection
+                    const dist = Math.hypot(player.x - seed.x, player.y - seed.y);
+                    if (dist < player.radius + seed.radius) {
+                        seed.collected = true;
+                        seedsCollected++;
+                        score += 50;
+                        createCollectParticles(seed.x, seed.y);
+                        updateUI();
+                        
+                        if (seedsCollected >= MAX_SEEDS) {
+                            victory();
+                        }
                     }
                 }
             });
+            
+            // Update creatures
+            creatures.forEach(creature => {
+                // Simple AI - move towards player if close
+                const dist = Math.hypot(player.x - creature.x, player.y - creature.y);
+                if (dist < 200) {
+                    creature.isChasing = true;
+                    const angle = Math.atan2(player.y - creature.y, player.x - creature.x);
+                    creature.vx = Math.cos(angle) * 80;
+                    creature.vy = Math.sin(angle) * 80;
+                } else {
+                    creature.isChasing = false;
+                    // Random patrol
+                    if (Math.random() < 0.02) {
+                        creature.vx = (Math.random() - 0.5) * 80;
+                        creature.vy = (Math.random() - 0.5) * 80;
+                    }
+                }
+                
+                creature.x += creature.vx * deltaTime;
+                creature.y += creature.vy * deltaTime;
+                
+                // Bounce off walls
+                if (creature.x < creature.radius || creature.x > canvas.width - creature.radius) {
+                    creature.vx *= -1;
+                }
+                if (creature.y < creature.radius || creature.y > canvas.height - creature.radius) {
+                    creature.vy *= -1;
+                }
+                
+                // Check collision with player
+                if (dist < player.radius + creature.radius) {
+                    health -= 20;
+                    updateUI();
+                    
+                    // Knockback
+                    const angle = Math.atan2(creature.y - player.y, creature.x - player.x);
+                    player.x -= Math.cos(angle) * 50;
+                    player.y -= Math.sin(angle) * 50;
+                    
+                    if (health <= 0) {
+                        defeat();
+                    }
+                }
+            });
+            
+            // Update islands
+            islands.forEach(island => {
+                island.floatOffset += deltaTime * 0.3;
+            });
+            
+            // Update particles
+            particles = particles.filter(particle => {
+                particle.x += particle.vx * deltaTime;
+                particle.y += particle.vy * deltaTime;
+                particle.life -= deltaTime;
+                particle.vy += 100 * deltaTime; // Gravity
+                return particle.life > 0;
+            });
+            
+            // Random weather events
+            if (Math.random() < 0.001) {
+                triggerWeatherEvent();
+            }
         }
         
+        // Render game
         function render() {
-            ctx.fillStyle = '#1a1a1a';
+            // Clear canvas
+            ctx.fillStyle = '#020114';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            platforms.forEach(platform => {
-                ctx.fillStyle = platform.color;
-                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
-                ctx.strokeStyle = '#4a4a4a';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+            // Draw stars
+            stars.forEach(star => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
             });
             
-            collectibles.forEach(collectible => {
-                if (!collectible.collected) {
-                    ctx.fillStyle = collectible.color;
+            // Draw cosmic waves (simplified)
+            ctx.strokeStyle = 'rgba(138, 43, 226, 0.1)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                for (let x = 0; x <= canvas.width; x += 10) {
+                    const y = canvas.height / 2 + Math.sin((x + Date.now() * 0.001) * 0.01 + i) * 50;
+                    if (x === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+            
+            // Draw islands
+            islands.forEach(island => {
+                const floatY = island.y + Math.sin(island.floatOffset) * 10;
+                
+                ctx.fillStyle = 'rgba(102, 51, 153, 0.7)';
+                ctx.fillRect(
+                    island.x - island.width / 2,
+                    floatY - island.height / 2,
+                    island.width,
+                    island.height
+                );
+                
+                // Island glow
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = 'rgba(138, 43, 226, 0.5)';
+                ctx.strokeStyle = 'rgba(179, 157, 219, 0.8)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(
+                    island.x - island.width / 2,
+                    floatY - island.height / 2,
+                    island.width,
+                    island.height
+                );
+                ctx.shadowBlur = 0;
+            });
+            
+            // Draw seeds
+            seeds.forEach(seed => {
+                if (!seed.collected) {
+                    const floatY = seed.y + Math.sin(seed.floatOffset) * 5;
+                    
+                    ctx.save();
+                    ctx.translate(seed.x, floatY);
+                    ctx.rotate(seed.rotation);
+                    
+                    // Seed glow
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = 'rgba(128, 255, 128, 0.8)';
+                    
+                    // Seed body
+                    ctx.fillStyle = 'rgba(128, 255, 128, 0.9)';
                     ctx.beginPath();
-                    ctx.arc(collectible.x, collectible.y, collectible.radius, 0, Math.PI * 2);
+                    ctx.arc(0, 0, seed.radius, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.strokeStyle = '#ffaa00';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
+                    
+                    // Seed core
+                    ctx.fillStyle = 'rgba(200, 255, 200, 1)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, seed.radius * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.restore();
                 }
             });
             
-            ctx.fillStyle = player.color;
-            ctx.fillRect(player.x, player.y, player.width, player.height);
-            ctx.strokeStyle = '#6bb6ff';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(player.x, player.y, player.width, player.height);
+            // Draw creatures
+            creatures.forEach(creature => {
+                ctx.save();
+                
+                // Creature glow
+                ctx.shadowBlur = creature.isChasing ? 25 : 15;
+                ctx.shadowColor = creature.isChasing ? 'rgba(255, 77, 77, 0.8)' : 'rgba(255, 77, 128, 0.6)';
+                
+                // Creature body
+                ctx.fillStyle = creature.isChasing ? 'rgba(255, 77, 77, 0.9)' : 'rgba(255, 77, 128, 0.8)';
+                ctx.beginPath();
+                ctx.arc(creature.x, creature.y, creature.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Creature details
+                ctx.fillStyle = 'rgba(255, 150, 150, 0.8)';
+                for (let i = 0; i < 6; i++) {
+                    const angle = (Math.PI * 2 / 6) * i + Date.now() * 0.002;
+                    const x = creature.x + Math.cos(angle) * creature.radius * 0.6;
+                    const y = creature.y + Math.sin(angle) * creature.radius * 0.6;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            });
             
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(player.x + 10, player.y + 10, 8, 8);
-            ctx.fillRect(player.x + 22, player.y + 10, 8, 8);
+            // Draw particles
+            particles.forEach(particle => {
+                ctx.fillStyle = `rgba(${particle.color}, ${particle.life})`;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            // Draw player
+            ctx.save();
+            
+            // Player glow
+            ctx.shadowBlur = player.isBoosting ? 30 : 20;
+            ctx.shadowColor = player.isBoosting ? 'rgba(0, 255, 255, 0.8)' : 'rgba(179, 157, 219, 0.6)';
+            
+            // Star-boat shape
+            ctx.fillStyle = player.isBoosting ? 'rgba(0, 255, 255, 0.9)' : 'rgba(179, 157, 219, 0.8)';
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const angle = (Math.PI * 2 / 8) * i;
+                const radius = i % 2 === 0 ? player.radius : player.radius * 0.6;
+                const x = player.x + Math.cos(angle) * radius;
+                const y = player.y + Math.sin(angle) * radius;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.closePath();
+            ctx.fill();
+            
+            // Player core
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
         }
         
-        function gameLoop() {
-            update();
+        // Particle effects
+        function createBoostParticles() {
+            for (let i = 0; i < 20; i++) {
+                particles.push({
+                    x: player.x,
+                    y: player.y,
+                    vx: (Math.random() - 0.5) * 100,
+                    vy: Math.random() * 50 + 50,
+                    size: Math.random() * 3 + 1,
+                    life: 1.0,
+                    color: '0, 200, 255'
+                });
+            }
+        }
+        
+        function createCollectParticles(x, y) {
+            for (let i = 0; i < 15; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 150,
+                    vy: (Math.random() - 0.5) * 150,
+                    size: Math.random() * 4 + 2,
+                    life: 1.0,
+                    color: '128, 255, 128'
+                });
+            }
+        }
+        
+        // Weather effects
+        function triggerWeatherEvent() {
+            const event = Math.floor(Math.random() * 3);
+            const weatherEffect = document.getElementById('weatherEffect');
+            
+            switch(event) {
+                case 0: // Solar flare
+                    weatherEffect.className = 'solar-flare';
+                    weatherEffect.style.opacity = '0.3';
+                    setTimeout(() => {
+                        weatherEffect.style.opacity = '0';
+                    }, 2000);
+                    break;
+                case 1: // Void turbulence
+                    document.getElementById('gameContainer').classList.add('void-turbulence');
+                    setTimeout(() => {
+                        document.getElementById('gameContainer').classList.remove('void-turbulence');
+                    }, 500);
+                    break;
+                case 2: // Cosmic wind
+                    player.vx += (Math.random() - 0.5) * 100;
+                    player.vy += (Math.random() - 0.5) * 100;
+                    break;
+            }
+        }
+        
+        // UI functions
+        function updateUI() {
+            document.getElementById('scoreLabel').textContent = `Score: ${score}`;
+            document.getElementById('healthLabel').textContent = `Health: ${health}`;
+            document.getElementById('seedsLabel').textContent = `Seeds: ${seedsCollected}/${MAX_SEEDS}`;
+        }
+        
+        function showScreen(screenId) {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('victoryScreen').classList.add('hidden');
+            document.getElementById('defeatScreen').classList.add('hidden');
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+        
+        // Game control functions
+        function startGame() {
+            gameState = 'playing';
+            showScreen('none');
+            initGame();
+        }
+        
+        function restartGame() {
+            gameState = 'playing';
+            showScreen('none');
+            initGame();
+        }
+        
+        function mainMenu() {
+            gameState = 'menu';
+            showScreen('startScreen');
+        }
+        
+        function victory() {
+            gameState = 'victory';
+            document.getElementById('finalScore').textContent = `Final Score: ${score}`;
+            showScreen('victoryScreen');
+        }
+        
+        function defeat() {
+            gameState = 'defeat';
+            document.getElementById('defeatScore').textContent = `Final Score: ${score}`;
+            showScreen('defeatScreen');
+        }
+        
+        function closeGame() {
+            window.close();
+        }
+        
+        // Game loop
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            const deltaTime = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+            
+            update(deltaTime);
             render();
+            
             requestAnimationFrame(gameLoop);
         }
         
-        gameLoop();
-    
-        
-        console.log('🎮 Applaa game preview loaded successfully! Type: platformer');
+        // Initialize
+        initStars();
+        showScreen('startScreen');
+        requestAnimationFrame(gameLoop);
     </script>
-</body>
-</html>

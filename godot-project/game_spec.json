@@ -1,1 +1,50 @@
-{}
+{
+  "game": {
+    "name": "Wavebound Astralfarers v1",
+    "type": "2D",
+    "genre": "exploration",
+    "description": "Co-op exploration game where players sail star-boats across cosmic waves, gathering astral seeds while avoiding starlight creatures and dynamic weather."
+  },
+  "settings": {
+    "window": {"width": 1024, "height": 768},
+    "physics": {"gravity": 200}
+  },
+  "player": {
+    "name": "StarBoat",
+    "health": 100,
+    "speed": 150,
+    "abilities": ["sail", "collect", "boost"]
+  },
+  "entities": {
+    "enemies": [
+      {
+        "name": "StarlightCreature",
+        "health": 30,
+        "speed": 80,
+        "damage": 20,
+        "behavior": "patrol"
+      }
+    ],
+    "collectibles": [
+      {
+        "name": "AstralSeed",
+        "value": 50
+      }
+    ]
+  },
+  "levels": [
+    {
+      "name": "Cosmic Sea",
+      "background": "space",
+      "obstacles": ["void_turbulence", "solar_flares"]
+    }
+  ],
+  "logic": {
+    "winCondition": "collect_10_seeds",
+    "loseCondition": "health_zero",
+    "scoring": {
+      "pointsPerSeed": 50,
+      "pointsPerCreatureAvoided": 25
+    }
+  }
+}

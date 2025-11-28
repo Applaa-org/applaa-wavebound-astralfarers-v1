@@ -1,0 +1,112 @@
+[gd_scene load_steps=5 format=3 uid="uid://c8n2m4k5p7qxr"]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/Player.gd" id="2"]
+[ext_resource type="Shader" path="res://shaders/CosmicWaves.gd" id="3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(1024, 768)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 25.0
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1")
+
+[node name="CosmicWaves" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.01, 0.08, 1)
+material = SubResource("ShaderMaterial_1")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(512, 384)
+script = ExtResource("2")
+
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+modulate = Color(0.7, 0.5, 1, 0.8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("CircleShape2D_1")
+
+[node name="BoostParticles" type="CPUParticles2D" parent="Player"]
+emitting = false
+amount = 20
+lifetime = 0.5
+direction = Vector2(0, -1)
+spread = 30.0
+initial_velocity_min = 20.0
+initial_velocity_max = 50.0
+angular_velocity_min = -90.0
+angular_velocity_max = 90.0
+gravity = Vector2(0, 0)
+scale_amount_min = 0.1
+scale_amount_max = 0.3
+color = Color(0.5, 0.8, 1, 0.8)
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ScoreLabel" type="Label" parent="UI"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -40.0
+offset_right = 150.0
+offset_bottom = -10.0
+text = "Score: 0"
+label_settings = SubResource("LabelSettings_3")
+
+[node name="HealthLabel" type="Label" parent="UI"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -70.0
+offset_right = 150.0
+offset_bottom = -40.0
+text = "Health: 100"
+label_settings = SubResource("LabelSettings_3")
+
+[node name="SeedsLabel" type="Label" parent="UI"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -100.0
+offset_right = 150.0
+offset_bottom = -70.0
+text = "Seeds: 0/10"
+label_settings = SubResource("LabelSettings_3")
+
+[node name="WaveTimer" type="Timer" parent="."]
+wait_time = 5.0
+autostart = true
+
+[node name="WeatherEffects" type="Node2D" parent="."]
+
+[node name="SolarFlare" type="ColorRect" parent="WeatherEffects"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1, 0.9, 0.3, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+shader = ExtResource("3")
+shader_parameter/wave_offset = 0.0
+shader_parameter/wave_speed = 0.5
+
+[sub_resource type="LabelSettings" id="LabelSettings_3"]
+font_size = 20
+font_color = Color(1, 1, 1, 1)
