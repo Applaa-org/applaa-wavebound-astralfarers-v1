@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>wavebound-astralfarers-v1</title>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #cccccc;
+        }
+        #gameContainer {
+            text-align: center;
+            padding: 20px;
+        }
+        #gameCanvas {
+            border: 2px solid #ff8800;
+            border-radius: 8px;
+            background: #1a1a1a;
+            box-shadow: 0 4px 20px rgba(255, 136, 0, 0.3);
+            display: block;
+            margin: 20px auto;
+        }
+        h1 {
+            color: #ff8800;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .info {
+            color: #999999;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .controls {
+            margin-top: 15px;
+            color: #cccccc;
+            font-size: 13px;
+        }
+        .score {
+            color: #4ade80;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🎮 wavebound-astralfarers-v1</h1>
+        <div class="info">Applaa Game Preview - Test Build</div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div class="score">Score: <span id="score">0</span></div>
+        <div class="controls">
+            Use ARROW KEYS or WASD to move | SPACE to jump
+        </div>
+        <div id="status" style="margin-top: 10px; color: #4ade80; font-size: 12px;">Game loaded successfully!</div>
+    </div>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        
+        // Game state
+        let score = 0;
+        const canvasWidth = 800;
+        const canvasHeight = 600;
+        
+        
+        // Platformer Game
+        let player = {
+            x: 100,
+            y: 300,
+            width: 40,
+            height: 40,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 5,
+            jumpPower: -12,
+            onGround: false,
+            color: '#4a9eff'
+        };
+        
+        let platforms = [
+            { x: 0, y: 550, width: 200, height: 50, color: '#3c3c3c' },
+            { x: 250, y: 500, width: 150, height: 50, color: '#3c3c3c' },
+            { x: 450, y: 450, width: 150, height: 50, color: '#3c3c3c' },
+            { x: 650, y: 400, width: 150, height: 50, color: '#3c3c3c' },
+            { x: 0, y: 550, width: 800, height: 50, color: '#2d2d30' }
+        ];
+        
+        let collectibleColor = '#ff8800';
+        let collectibles = [
+            { x: 300, y: 450, radius: 15, collected: false, color: collectibleColor },
+            { x: 500, y: 400, radius: 15, collected: false, color: collectibleColor },
+            { x: 700, y: 350, radius: 15, collected: false, color: collectibleColor }
+        ];
+        
+        let keys = {};
+        const gravity = 0.6;
+        const friction = 0.8;
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && player.onGround) {
+                player.velocityY = player.jumpPower;
+                player.onGround = false;
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+        
+        function checkPointCollision(point, circle) {
+            const dx = point.x - circle.x;
+            const dy = point.y - circle.y;
+            return dx * dx + dy * dy < circle.radius * circle.radius;
+        }
+        
+        function update() {
+            if (keys['arrowleft'] || keys['a']) {
+                player.velocityX = -player.speed;
+            } else if (keys['arrowright'] || keys['d']) {
+                player.velocityX = player.speed;
+            } else {
+                player.velocityX *= friction;
+            }
+            
+            player.velocityY += gravity;
+            player.x += player.velocityX;
+            player.y += player.velocityY;
+            
+            player.onGround = false;
+            for (let platform of platforms) {
+                if (checkCollision(player, platform)) {
+                    if (player.velocityY > 0 && player.y < platform.y) {
+                        player.y = platform.y - player.height;
+                        player.velocityY = 0;
+                        player.onGround = true;
+                    } else if (player.velocityX > 0) {
+                        player.x = platform.x - player.width;
+                    } else if (player.velocityX < 0) {
+                        player.x = platform.x + platform.width;
+                    }
+                }
+            }
+            
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+            if (player.y > canvas.height) {
+                player.y = 300;
+                player.x = 100;
+                player.velocityY = 0;
+            }
+            
+            collectibles.forEach((collectible) => {
+                if (!collectible.collected) {
+                    const playerCenter = {
+                        x: player.x + player.width / 2,
+                        y: player.y + player.height / 2
+                    };
+                    if (checkPointCollision(playerCenter, collectible)) {
+                        collectible.collected = true;
+                        score += 100;
+                        scoreElement.textContent = score;
+                    }
+                }
+            });
+        }
+        
+        function render() {
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            platforms.forEach(platform => {
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                ctx.strokeStyle = '#4a4a4a';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+            });
+            
+            collectibles.forEach(collectible => {
+                if (!collectible.collected) {
+                    ctx.fillStyle = collectible.color;
+                    ctx.beginPath();
+                    ctx.arc(collectible.x, collectible.y, collectible.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffaa00';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            });
+            
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.strokeStyle = '#6bb6ff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(player.x, player.y, player.width, player.height);
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(player.x + 10, player.y + 10, 8, 8);
+            ctx.fillRect(player.x + 22, player.y + 10, 8, 8);
+        }
+        
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        gameLoop();
+    
+        
+        console.log('🎮 Applaa game preview loaded successfully! Type: platformer');
+    </script>
+</body>
+</html>
